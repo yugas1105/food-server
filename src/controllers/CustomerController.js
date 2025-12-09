@@ -1,5 +1,6 @@
 import { Customer } from "../models/CustomerSchema.js";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 let createCustomer = async (req, res) => {
   let reqData = req.body;
@@ -28,7 +29,9 @@ let doLogin = async (req, res) => {
     if (logedCustomer) {
       let isMatch = await bcrypt.compare(password, logedCustomer.password);
       if (isMatch) {
+        const token = jwt.sign({ customerId: logedCustomer._id }, 'Secret Key', { expiresIn: '1m' });
         res.status(200).json({
+          token,
           data: logedCustomer,
           message: "Login Successful",
         });
