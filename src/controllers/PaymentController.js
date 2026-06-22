@@ -3,7 +3,6 @@ import Razorpay from "razorpay";
 import crypto from "crypto";
 import shortid from "shortid";
 
-
 const razorpay = new Razorpay({
   key_id: "rzp_test_RRRqrm1ahDFT82",
   key_secret: "mIJhHvktdpwRj8jStLxrtdFc",
@@ -11,7 +10,7 @@ const razorpay = new Razorpay({
 
 const RazorpayOrder = async (req, res) => {
   try {
-    const { customer, amount } = req.body; // ✅ FIXED
+    const { customer, amount } = req.body; 
 
     const options = {
       amount: amount * 100, // Convert rupees to paise

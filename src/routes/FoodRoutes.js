@@ -5,7 +5,7 @@ import { authenticate } from '../middleware/Auth.js'
 
 let foodRouter = express.Router()
 
-foodRouter.get("/fetchfood", authenticate, fetchDishesWithAvgratings)
+foodRouter.get("/fetchfood", fetchDishesWithAvgratings)
 foodRouter.get("/fetchrecent", fetchRecent)
 foodRouter.get("/fetchtopdishes",fetchTopDishes)
 foodRouter.post("/createfood", upload.single("foodimage"), createFood)
