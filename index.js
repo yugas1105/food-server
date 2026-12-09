@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 import bodyParser from "body-parser";
 import express from "express";
 import { connectToDatabase } from "./src/DB/dbConnection.js";
@@ -11,11 +13,19 @@ import cors from "cors";
 
 let Server = express();
 
+const allowedOrigins = [
+    "https://food-kart-murex.vercel.app",
+    "https://food-kart-admin.vercel.app"
+];
+
 Server.use(bodyParser.json());
 
-Server.use(cors());
+Server.use(cors({
+    origin: allowedOrigins,
+    credentials: true
+}));
 
-connectToDatabase();
+// connectToDatabase();
 
 Server.use("/api", customerRouter);
 Server.use("/api", foodRouter);
@@ -26,6 +36,24 @@ Server.use("/api", paymentRouter);
 
 Server.use("/Uploadimages", express.static("Uploadimages"));
 
-Server.listen(5000, () => {
-  console.log("Server Started");
-});
+// Server.listen(5000, () => {
+//   console.log("Server Started");
+// });
+
+const startServer = async () => {
+    try {
+        await connectToDatabase();
+
+        const PORT = process.env.PORT || 5000;
+
+        Server.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error);
+        process.exit(1);
+    }
+};
+
+startServer();
