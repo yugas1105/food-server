@@ -1,5 +1,6 @@
 import "dotenv/config";
-
+import path from "path";
+import { fileURLToPath } from "url";
 import bodyParser from "body-parser";
 import express from "express";
 import { connectToDatabase } from "./src/DB/dbConnection.js";
@@ -34,7 +35,13 @@ Server.use("/api", orderRouter);
 Server.use("/api", counterRoutes);
 Server.use("/api", paymentRouter);
 
-Server.use("/Uploadimages", express.static("Uploadimages"));
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Server.use("/Uploadimages", express.static("Uploadimages"));
+Server.use(
+  "/Uploadimages",
+  express.static(path.join(__dirname, "Uploadimages"))
+);
 
 // Server.listen(5000, () => {
 //   console.log("Server Started");
@@ -57,3 +64,10 @@ const startServer = async () => {
 };
 
 startServer();
+
+Server.get("/", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "Food Kart Server is running"
+    });
+});
