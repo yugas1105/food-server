@@ -1,18 +1,71 @@
 import { Food } from "../models/FoodSchema.js";
 import { Review } from "../models/ReviewSchema.js";
 import { Order } from "../models/OrderSchema.js";
+import { cloudinary } from "../DB/cloudinary.js";
 
-let createFood = async (req, res) => {
-  try {
-    let filePath = req.file ? req.file.path.replace("\\", "/") : null;
-    let result = await Food.create({ ...req.body, image: filePath });
-    res.status(200).json({
-      data: result,
-      message: "Food Added Successfully",
-    });
-  } catch (error) {
-    res.status(500).json(error);
-  }
+// let createFood = async (req, res) => {
+//   try {
+//     let filePath = req.file ? req.file.path.replace("\\", "/") : null;
+//     let result = await Food.create({ ...req.body, image: filePath });
+//     res.status(200).json({
+//       data: result,
+//       message: "Food Added Successfully",
+//     });
+//   } catch (error) {
+//     res.status(500).json(error);
+//   }
+// };
+
+
+const createFood = async (req, res) => {
+    try {
+        let imageUrl = null;
+        let imagePublicId = null;
+
+        if (req.file) {
+            const result = await new Promise((resolve, reject) => {
+                const stream = cloudinary.uploader.upload_stream(
+                    {
+                        folder: "food-kart",
+                        resource_type: "image"
+                    },
+                    (error, result) => {
+                        if (error) {
+                            reject(error);
+                        } else {
+                            resolve(result);
+                        }
+                    }
+                );
+
+                stream.end(req.file.buffer);
+            });
+
+            imageUrl = result.secure_url;
+            imagePublicId = result.public_id;
+        }
+
+        const food = await Food.create({
+            ...req.body,
+            image: imageUrl,
+            imagePublicId: imagePublicId
+        });
+
+        res.status(201).json({
+            success: true,
+            data: food,
+            message: "Food Added Successfully"
+        });
+
+    } catch (error) {
+        console.error("Create Food Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to add food",
+            error: error.message
+        });
+    }
 };
 
 //update
